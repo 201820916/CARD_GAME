@@ -42,21 +42,6 @@ using UnityEngine;
         Virus       // 턴 종료 시 실드 무시 피해 N 후 -1
     }
 
-
-    public enum BlockShapeType
-    {
-        Dot1x1,
-        Domino1x2,
-        Line1x3,
-        Line1x4,
-        CornerL3,
-        Square2x2,
-        L4,
-        T4,
-        Z4,
-        Custom
-    }
-
     public enum EnemyTier
     {
         Normal,

@@ -13,10 +13,8 @@ public class CardData : ScriptableObject
     public Sprite Artwork; // 카드 일러스트(나중에)
 
 
-    [Header("코스트 & 테트리스 블록 모양")]
+    [Header("코스트 & 속성")]
     [Min(0)] public int Cost = 1;                           // 에너지 소비량
-    public BlockShapeType ShapeType = BlockShapeType.Domino1x2; // 그리드 블록 모양 프리셋
-    public Vector2Int[] CustomShapeCells;                   // ShapeType이 Custom일 때 직접 입력할 좌표
     public bool IsExhaust;                                  // 사용 후 이번 전투에서 소멸할지 여부
 
 
@@ -68,15 +66,14 @@ public class CardData : ScriptableObject
         return Description;
     }
 
-
-    // 카드의 기본 테트리스 블록 좌표 배열 반환 (Custom이면 정규화, 아니면 프리셋 사용)
-    public Vector2Int[] GetBaseBlockCells()
+    // 강화 여부에 따라 실행할 효과 리스트 반환
+    public List<CardEffects> GetEffects(bool isUpgraded)
     {
-        if (ShapeType == BlockShapeType.Custom && CustomShapeCells != null && CustomShapeCells.Length > 0)
+        if (isUpgraded && HasUpgradeOverride && UpgradedEffects != null && UpgradedEffects.Count > 0)
         {
-            return BlockShapeUtility.Normalize(CustomShapeCells);
+            return UpgradedEffects;
         }
-        return BlockShapeUtility.GetPresetCells(ShapeType);
+        return Effects;
     }
 
 }
