@@ -1,0 +1,25 @@
+{
+  "unity-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/guard-pre-tool.ps1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "csharp-compile-check": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/check-build-on-stop.ps1",
+        "timeout": 45
+      }
+    ]
+  }
+}

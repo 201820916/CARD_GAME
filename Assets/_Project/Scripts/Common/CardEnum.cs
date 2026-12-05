@@ -30,7 +30,10 @@ using UnityEngine;
         Buff,
         DeBuff,
         NextTurnDraw,
-        NextTurnEnergy
+        NextTurnEnergy,
+        Draw,
+        GainEnergy,
+        SelfDamage
     }
 
 

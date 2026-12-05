@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 
-public class DeckManager : MonoBehaviour
+public class DeckManager
 {
     public int MaxHandSize = 10;
 
