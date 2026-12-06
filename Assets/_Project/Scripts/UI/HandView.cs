@@ -13,17 +13,19 @@ public class HandView : MonoBehaviour
 
     private BattleManager battle;
     private DeckManager deck;
-    private Action<CardInstance> onCardClicked;
+    private Action<CardInstance, EnemyUnit> onCardDropPlay;
+    private Action<EnemyUnit> onDragHoverEnemy;
     private List<CardView> activeViews = new List<CardView>();
 
     // 전투 매니저와 덱 매니저 이벤트를 구독하고 초기 손패를 그림
-    public void Bind(BattleManager battleManager, DeckManager deckManager, Action<CardInstance> cardClickCallback)
+    public void Bind(BattleManager battleManager, DeckManager deckManager, Action<CardInstance, EnemyUnit> cardDropPlayCallback, Action<EnemyUnit> dragHoverEnemyCallback = null)
     {
         Unbind();
 
         battle = battleManager;
         deck = deckManager;
-        onCardClicked = cardClickCallback;
+        onCardDropPlay = cardDropPlayCallback;
+        onDragHoverEnemy = dragHoverEnemyCallback;
 
         if (deck != null)
         {
@@ -89,7 +91,7 @@ public class HandView : MonoBehaviour
             view.gameObject.SetActive(true);
 
             bool playable = IsCardCurrentlyPlayable(card);
-            view.Bind(card, playable, onCardClicked);
+            view.Bind(card, playable, onCardDropPlay, onDragHoverEnemy);
             view.SetBaseAnchoredPosition(new Vector2(startX + spacing * i, 0f));
 
             activeViews.Add(view);

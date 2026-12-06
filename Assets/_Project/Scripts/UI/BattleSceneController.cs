@@ -125,7 +125,7 @@ public class BattleSceneController : MonoBehaviour
 
         if (HandView != null)
         {
-            HandView.Bind(battleManager, deckManager, HandleCardClicked);
+            HandView.Bind(battleManager, deckManager, HandleCardDropped, HandleCardDragHoverEnemy);
         }
 
         HandleTargetChanged(targetSelector.GetSelectedTarget());
@@ -135,10 +135,26 @@ public class BattleSceneController : MonoBehaviour
         HandleBattleStateChanged(battleManager.State);
     }
 
-    private void HandleCardClicked(CardInstance card)
+    private void HandleCardDropped(CardInstance card, EnemyUnit droppedEnemy)
     {
         if (targetSelector == null) return;
+
+        // 단일 적 카드를 특정 적 위에 직접 드롭했다면 그 적을 타겟으로 지정 후 사용
+        if (droppedEnemy != null)
+        {
+            targetSelector.SelectTarget(droppedEnemy);
+        }
+
         targetSelector.TryPlayCardWithCurrentTarget(card);
+    }
+
+    private void HandleCardDragHoverEnemy(EnemyUnit hoveredEnemy)
+    {
+        if (targetSelector == null) return;
+
+        // 드래그 중 적 위에 올리면 그 적을 미리 강조하고, 벗어나면 현재 선택된 타겟 강조로 복원
+        EnemyUnit highlightTarget = hoveredEnemy != null ? hoveredEnemy : targetSelector.GetSelectedTarget();
+        HandleTargetChanged(highlightTarget);
     }
 
     private void HandleEnemyClicked(EnemyUnit enemy)
