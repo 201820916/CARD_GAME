@@ -81,6 +81,14 @@ public class RunSceneController : MonoBehaviour
     [Header("Step 5 오디오 매니저")]
     public BattleAudioManager AudioManager;
 
+    [Header("Step 6 타이틀 & 이어하기 & 음소거")]
+    public GameObject TitlePanel;
+    public Button NewRunButton;
+    public Button ContinueRunButton;
+    public Button MuteButton;
+    public TMP_Text MuteButtonText;
+    public bool StartOnTitleScreen = true;
+
     private RunManager runManager;
     private BattleTargetSelector targetSelector;
     private List<Button> spawnedDeckModalItems = new List<Button>();
@@ -88,7 +96,16 @@ public class RunSceneController : MonoBehaviour
     private void Start()
     {
         BindStaticButtons();
-        StartNewRun();
+        RefreshMuteButtonLabel();
+
+        if (StartOnTitleScreen && TitlePanel != null)
+        {
+            ShowTitleScreen();
+        }
+        else
+        {
+            StartNewRun();
+        }
     }
 
     private void OnDestroy()
@@ -97,15 +114,73 @@ public class RunSceneController : MonoBehaviour
         UnbindStaticButtons();
     }
 
-    // 새 1막 미니 런 시작
-    public void StartNewRun()
+    // 타이틀 화면 표시 (저장 파일이 있으면 '이어하기' 버튼 활성화)
+    public void ShowTitleScreen()
     {
+        SetActiveSafe(TitlePanel, true);
+        SetActiveSafe(BattleRoot, false);
+        SetActiveSafe(RewardPanel, false);
+        SetActiveSafe(RestPanel, false);
+        SetActiveSafe(ShopPanel, false);
+        SetActiveSafe(RunEndPanel, false);
+        CloseDeckModal();
+
+        if (ContinueRunButton != null)
+        {
+            ContinueRunButton.interactable = RunSaveService.HasValidSave(RunSaveService.GetDefaultSavePath());
+        }
+    }
+
+    // 저장된 런 이어하기
+    public void ContinueSavedRun()
+    {
+        RunSaveData save = RunSaveService.LoadFromFile(RunSaveService.GetDefaultSavePath());
+        if (save == null)
+        {
+            StartNewRun();
+            return;
+        }
+
+        if (AudioManager != null) AudioManager.PlayClick();
+        SetActiveSafe(TitlePanel, false);
+
         UnbindRunEvents();
         CloseDeckModal();
 
         runManager = new RunManager(MaxEnergy, BaseDrawCount, new System.Random());
         targetSelector = new BattleTargetSelector();
+        BindRunEvents();
 
+        List<CardData> catalog = BuildAllCardCatalog();
+        if (!runManager.ResumeSavedRun(save, catalog, RewardCardPool, Act1Stages))
+        {
+            StartNewRun();
+            return;
+        }
+
+        SyncInitialHudAfterRunStart();
+    }
+
+    // 새 1막 미니 런 시작
+    public void StartNewRun()
+    {
+        if (AudioManager != null) AudioManager.PlayClick();
+        SetActiveSafe(TitlePanel, false);
+        RunSaveService.DeleteSaveFile(RunSaveService.GetDefaultSavePath());
+
+        UnbindRunEvents();
+        CloseDeckModal();
+
+        runManager = new RunManager(MaxEnergy, BaseDrawCount, new System.Random());
+        targetSelector = new BattleTargetSelector();
+        BindRunEvents();
+
+        runManager.StartNewRun(PlayerName, PlayerMaxHp, StarterDeckCards, RewardCardPool, Act1Stages, StartingCredits);
+        SyncInitialHudAfterRunStart();
+    }
+
+    private void BindRunEvents()
+    {
         runManager.OnRunStateChanged += HandleRunStateChanged;
         runManager.OnCreditsChanged += HandleCreditsChanged;
         runManager.OnStageChanged += HandleStageChanged;
@@ -115,9 +190,10 @@ public class RunSceneController : MonoBehaviour
         runManager.Battle.OnEnergyChanged += HandleEnergyChanged;
         runManager.Battle.OnTurnStarted += HandleTurnStarted;
         targetSelector.OnTargetChanged += HandleTargetChanged;
+    }
 
-        runManager.StartNewRun(PlayerName, PlayerMaxHp, StarterDeckCards, RewardCardPool, Act1Stages, StartingCredits);
-
+    private void SyncInitialHudAfterRunStart()
+    {
         if (runManager.Player != null)
         {
             runManager.Player.OnHpChanged += HandlePlayerHpChanged;
@@ -135,8 +211,33 @@ public class RunSceneController : MonoBehaviour
         HandleRunStateChanged(runManager.State);
     }
 
+    private List<CardData> BuildAllCardCatalog()
+    {
+        List<CardData> catalog = new List<CardData>();
+        if (StarterDeckCards != null)
+        {
+            for (int i = 0; i < StarterDeckCards.Count; i++)
+            {
+                if (StarterDeckCards[i] != null && !catalog.Contains(StarterDeckCards[i]))
+                    catalog.Add(StarterDeckCards[i]);
+            }
+        }
+        if (RewardCardPool != null)
+        {
+            for (int i = 0; i < RewardCardPool.Count; i++)
+            {
+                if (RewardCardPool[i] != null && !catalog.Contains(RewardCardPool[i]))
+                    catalog.Add(RewardCardPool[i]);
+            }
+        }
+        return catalog;
+    }
+
     private void BindStaticButtons()
     {
+        if (NewRunButton != null) NewRunButton.onClick.AddListener(StartNewRun);
+        if (ContinueRunButton != null) ContinueRunButton.onClick.AddListener(ContinueSavedRun);
+        if (MuteButton != null) MuteButton.onClick.AddListener(HandleMuteClicked);
         if (ViewDeckButton != null) ViewDeckButton.onClick.AddListener(OpenViewDeckModal);
         if (EndTurnButton != null) EndTurnButton.onClick.AddListener(HandleEndTurnClicked);
         if (SkipRewardButton != null) SkipRewardButton.onClick.AddListener(HandleSkipRewardClicked);
@@ -168,6 +269,9 @@ public class RunSceneController : MonoBehaviour
 
     private void UnbindStaticButtons()
     {
+        if (NewRunButton != null) NewRunButton.onClick.RemoveAllListeners();
+        if (ContinueRunButton != null) ContinueRunButton.onClick.RemoveAllListeners();
+        if (MuteButton != null) MuteButton.onClick.RemoveAllListeners();
         if (ViewDeckButton != null) ViewDeckButton.onClick.RemoveAllListeners();
         if (EndTurnButton != null) EndTurnButton.onClick.RemoveAllListeners();
         if (SkipRewardButton != null) SkipRewardButton.onClick.RemoveAllListeners();
@@ -246,6 +350,7 @@ public class RunSceneController : MonoBehaviour
         }
         else if (state == RunState.RunVictory || state == RunState.RunDefeat)
         {
+            RunSaveService.DeleteSaveFile(RunSaveService.GetDefaultSavePath());
             RefreshRunEndPanel(state == RunState.RunVictory);
             if (AudioManager != null)
             {
@@ -254,7 +359,29 @@ public class RunSceneController : MonoBehaviour
             }
         }
 
+        if (state == RunState.InBattle || state == RunState.RestNode || state == RunState.ShopNode || state == RunState.BattleReward)
+        {
+            RunSaveData snapshot = RunSaveService.BuildSaveData(runManager);
+            RunSaveService.SaveToFile(RunSaveService.GetDefaultSavePath(), snapshot);
+        }
+
         RefreshDeckCounters();
+    }
+
+    private void HandleMuteClicked()
+    {
+        if (AudioManager != null)
+        {
+            AudioManager.ToggleMute();
+        }
+        RefreshMuteButtonLabel();
+    }
+
+    private void RefreshMuteButtonLabel()
+    {
+        if (MuteButtonText == null) return;
+        bool muted = AudioManager != null && AudioManager.GetIsMuted();
+        MuteButtonText.text = muted ? "SFX OFF" : "SFX ON";
     }
 
     private void BindCurrentBattleViews()

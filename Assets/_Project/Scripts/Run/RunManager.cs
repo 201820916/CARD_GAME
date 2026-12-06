@@ -71,6 +71,59 @@ public class RunManager
         EnterStage(0);
     }
 
+    // 저장된 RunSaveData로부터 이전 런 상태(HP, 크레딧, 강화 포함 마스터 덱, 스테이지)를 복원해 이어하기
+    public bool ResumeSavedRun(RunSaveData saveData, List<CardData> allCardCatalog, List<CardData> cardRewardPool, List<RunStageData> runStages)
+    {
+        if (saveData == null || !saveData.HasActiveRun)
+        {
+            return false;
+        }
+
+        Player = new Combatant(saveData.PlayerName, saveData.PlayerMaxHp, saveData.PlayerCurrentHp);
+        Deck = new DeckManager(10);
+        Deck.InitializeMasterDeck(null);
+
+        if (saveData.MasterDeck != null && allCardCatalog != null)
+        {
+            for (int i = 0; i < saveData.MasterDeck.Count; i++)
+            {
+                SavedCardEntry entry = saveData.MasterDeck[i];
+                CardData found = FindCardById(allCardCatalog, entry.CardId);
+                if (found != null)
+                {
+                    Deck.AddCardToMasterDeck(found, entry.IsUpgraded);
+                }
+            }
+        }
+
+        rewardPool = cardRewardPool != null ? new List<CardData>(cardRewardPool) : new List<CardData>();
+        stages = runStages != null ? new List<RunStageData>(runStages) : new List<RunStageData>();
+        Credits = Mathf.Max(0, saveData.Credits);
+        lastEarnedCredits = 0;
+        currentRewardChoices.Clear();
+        currentShopOffers.Clear();
+        HasRemovedCardInCurrentShop = false;
+
+        NotifyCreditsChanged();
+
+        int targetStage = Mathf.Clamp(saveData.CurrentStageIndex, 0, Mathf.Max(0, stages.Count));
+        EnterStage(targetStage);
+        return true;
+    }
+
+    private CardData FindCardById(List<CardData> catalog, string cardId)
+    {
+        if (catalog == null || string.IsNullOrEmpty(cardId)) return null;
+        for (int i = 0; i < catalog.Count; i++)
+        {
+            if (catalog[i] != null && catalog[i].CardID == cardId)
+            {
+                return catalog[i];
+            }
+        }
+        return null;
+    }
+
     // 현재 스테이지 정보 반환
     public RunStageData GetCurrentStage()
     {

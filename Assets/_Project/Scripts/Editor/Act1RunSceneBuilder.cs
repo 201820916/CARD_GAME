@@ -257,6 +257,11 @@ public static class Act1RunSceneBuilder
         RectTransform canvasRect = canvasObj.GetComponent<RectTransform>();
         CreatePanel("Background", canvasRect, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.04f, 0.06f, 0.11f, 1f));
 
+        // 모바일 노치/라운드 코너 대응 SafeArea 컨테이너
+        RectTransform safeRoot = CreatePanel("SafeAreaRoot", canvasRect, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0f));
+        safeRoot.gameObject.AddComponent<SafeAreaFitter>();
+        canvasRect = safeRoot;
+
         // --- 상단 영구 HUD ---
         RectTransform topBar = CreatePanel("TopRunHUD", canvasRect, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -84f), Vector2.zero, new Color(0.07f, 0.10f, 0.17f, 0.96f));
 
@@ -269,8 +274,12 @@ public static class Act1RunSceneBuilder
         creditsHud.rectTransform.sizeDelta = new Vector2(220f, 50f);
 
         TMP_Text stageHud = CreateText("StageHudText", topBar, font, "STAGE 1 / 6", 28, TextAlignmentOptions.Center, new Color(0f, 0.9f, 1f, 1f));
-        stageHud.rectTransform.anchoredPosition = new Vector2(40f, 0f);
-        stageHud.rectTransform.sizeDelta = new Vector2(680f, 50f);
+        stageHud.rectTransform.anchoredPosition = new Vector2(-20f, 0f);
+        stageHud.rectTransform.sizeDelta = new Vector2(640f, 50f);
+
+        Button muteBtn = CreateButton("MuteButton", topBar, font, "SFX ON", new Vector2(615f, 0f), new Vector2(140f, 54f), new Color(0.16f, 0.20f, 0.30f, 1f));
+        TMP_Text muteText = muteBtn.GetComponentInChildren<TMP_Text>();
+        muteText.fontSize = 20;
 
         Button viewDeckBtn = CreateButton("ViewDeckButton", topBar, font, "내 덱 (10)", new Vector2(810f, 0f), new Vector2(210f, 56f), new Color(0.14f, 0.24f, 0.38f, 1f));
         TMP_Text viewDeckText = viewDeckBtn.GetComponentInChildren<TMP_Text>();
@@ -399,6 +408,19 @@ public static class Act1RunSceneBuilder
         Button restartRunBtn = CreateButton("RestartRunButton", endBox, font, "새 런 시작", new Vector2(0f, -110f), new Vector2(260f, 76f), new Color(0f, 0.72f, 0.88f, 1f));
         runEndPanel.gameObject.SetActive(false);
 
+        // --- Step 6 타이틀 화면 (새 런 시작 / 이어하기) ---
+        RectTransform titlePanel = CreatePanel("TitlePanel", canvasRect, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.03f, 0.05f, 0.10f, 0.98f));
+        TMP_Text titleLogo = CreateText("TitleLogoText", titlePanel, font, "PROJECT CARD", 72, TextAlignmentOptions.Center, new Color(0f, 0.92f, 1f, 1f));
+        titleLogo.rectTransform.anchoredPosition = new Vector2(0f, 190f);
+        titleLogo.rectTransform.sizeDelta = new Vector2(1000f, 110f);
+
+        TMP_Text titleSub = CreateText("TitleSubText", titlePanel, font, "사이버펑크 덱빌딩 로그라이크 — 1막 미니 런", 28, TextAlignmentOptions.Center, new Color(0.75f, 0.85f, 0.95f, 1f));
+        titleSub.rectTransform.anchoredPosition = new Vector2(0f, 100f);
+        titleSub.rectTransform.sizeDelta = new Vector2(900f, 50f);
+
+        Button newRunBtn = CreateButton("NewRunButton", titlePanel, font, "새 런 시작", new Vector2(0f, -30f), new Vector2(340f, 84f), new Color(0f, 0.68f, 0.86f, 1f));
+        Button continueRunBtn = CreateButton("ContinueRunButton", titlePanel, font, "이어하기", new Vector2(0f, -145f), new Vector2(340f, 84f), new Color(0.18f, 0.45f, 0.34f, 1f));
+
         // --- BattleAudioManager (Free UI Click Sound Pack Sci-Fi 자동 연결) ---
         GameObject audioObj = new GameObject("BattleAudioManager");
         BattleAudioManager audioMgr = audioObj.AddComponent<BattleAudioManager>();
@@ -469,6 +491,13 @@ public static class Act1RunSceneBuilder
         controller.RunEndTitleText = endTitle;
         controller.RunEndSummaryText = endSummary;
         controller.RestartRunButton = restartRunBtn;
+
+        controller.TitlePanel = titlePanel.gameObject;
+        controller.NewRunButton = newRunBtn;
+        controller.ContinueRunButton = continueRunBtn;
+        controller.MuteButton = muteBtn;
+        controller.MuteButtonText = muteText;
+        controller.StartOnTitleScreen = true;
     }
 
     // --- 헬퍼 메서드 ---
