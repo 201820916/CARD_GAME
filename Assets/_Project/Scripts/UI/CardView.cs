@@ -10,6 +10,7 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [Header("UI 참조")]
     public Image BackgroundImage;
     public Image BorderImage;
+    public Image ArtworkImage;
     public TMP_Text CostText;
     public TMP_Text NameText;
     public TMP_Text TypeText;
@@ -140,6 +141,12 @@ public class CardView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         if (DescriptionText != null)
         {
             DescriptionText.text = cardInstance.GetDescription();
+        }
+        if (ArtworkImage != null)
+        {
+            Sprite art = cardInstance.Data != null ? cardInstance.Data.Artwork : null;
+            ArtworkImage.sprite = art;
+            ArtworkImage.enabled = art != null;
         }
 
         UpdateBorderAndBgColor(false);

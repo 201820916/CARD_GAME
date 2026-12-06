@@ -78,6 +78,9 @@ public class RunSceneController : MonoBehaviour
     public TMP_Text RunEndSummaryText;
     public Button RestartRunButton;
 
+    [Header("Step 5 오디오 매니저")]
+    public BattleAudioManager AudioManager;
+
     private RunManager runManager;
     private BattleTargetSelector targetSelector;
     private List<Button> spawnedDeckModalItems = new List<Button>();
@@ -244,6 +247,11 @@ public class RunSceneController : MonoBehaviour
         else if (state == RunState.RunVictory || state == RunState.RunDefeat)
         {
             RefreshRunEndPanel(state == RunState.RunVictory);
+            if (AudioManager != null)
+            {
+                if (state == RunState.RunVictory) AudioManager.PlayVictory();
+                else AudioManager.PlayDefeat();
+            }
         }
 
         RefreshDeckCounters();
@@ -297,7 +305,10 @@ public class RunSceneController : MonoBehaviour
             targetSelector.SelectTarget(droppedEnemy);
         }
 
-        targetSelector.TryPlayCardWithCurrentTarget(card);
+        if (targetSelector.TryPlayCardWithCurrentTarget(card))
+        {
+            if (AudioManager != null) AudioManager.PlayCardPlay();
+        }
     }
 
     private void HandleCardDragHoverEnemy(EnemyUnit hoveredEnemy)
@@ -316,6 +327,7 @@ public class RunSceneController : MonoBehaviour
     private void HandleEndTurnClicked()
     {
         if (runManager == null || runManager.Battle == null) return;
+        if (AudioManager != null) AudioManager.PlayClick();
         runManager.Battle.EndPlayerTurn();
         if (targetSelector != null)
         {

@@ -16,6 +16,9 @@ public static class Act1RunSceneBuilder
     private const string ScenePath = "Assets/Scenes/Act1Run.unity";
     private const string FontTtfPath = "Assets/FONT/GmarketSansTTF/GmarketSansTTFMedium.ttf";
     private const string FontSdfPath = "Assets/FONT/GmarketSansTTF/GmarketSansTTFMedium_SDF.asset";
+    private const string SkillIconsDir = "Assets/500FreeSkillIcons/Icons/";
+    private const string FantasyUiDir = "Assets/kudriavtseva003/GUI Fantasy Kit/Assets/GUI_Fantasy_Kit/";
+    private const string ScifiSfxDir = "Assets/Free UI Click Sound Effects Pack/AUDIO/Sci-Fi/";
 
     [MenuItem("ProjectCard/Setup Step 4 Act 1 Mini Run Scene")]
     public static void BuildAct1RunScene()
@@ -396,9 +399,28 @@ public static class Act1RunSceneBuilder
         Button restartRunBtn = CreateButton("RestartRunButton", endBox, font, "새 런 시작", new Vector2(0f, -110f), new Vector2(260f, 76f), new Color(0f, 0.72f, 0.88f, 1f));
         runEndPanel.gameObject.SetActive(false);
 
+        // --- BattleAudioManager (Free UI Click Sound Pack Sci-Fi 자동 연결) ---
+        GameObject audioObj = new GameObject("BattleAudioManager");
+        BattleAudioManager audioMgr = audioObj.AddComponent<BattleAudioManager>();
+        audioMgr.ClickClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ScifiSfxDir + "SFX_UI_Click_Designed_Scifi_Thin_Select_1.wav");
+        audioMgr.CardPlayClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ScifiSfxDir + "SFX_UI_Click_Designed_Scifi_Movement_Open_1.wav");
+        audioMgr.AttackHitClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ScifiSfxDir + "SFX_UI_Click_Designed_Scifi_Flangy_Thick_Generic_1.wav");
+        audioMgr.ShieldGainClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ScifiSfxDir + "SFX_UI_Click_Designed_Scifi_Digital_Generic_1.wav");
+        audioMgr.HealClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ScifiSfxDir + "SFX_UI_Click_Designed_Scifi_Thin_Select_2.wav");
+        audioMgr.VictoryClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ScifiSfxDir + "SFX_UI_Click_Designed_Scifi_Movement_Open_1.wav");
+        audioMgr.DefeatClip = AssetDatabase.LoadAssetAtPath<AudioClip>(ScifiSfxDir + "SFX_UI_Click_Designed_Scifi_Dirty_Negative_1.wav");
+
+        playerView.AudioManager = audioMgr;
+        playerView.PopupFont = font;
+        enemyView1.AudioManager = audioMgr;
+        enemyView1.PopupFont = font;
+        enemyView2.AudioManager = audioMgr;
+        enemyView2.PopupFont = font;
+
         // --- RunSceneController 연결 ---
         GameObject controllerObj = new GameObject("RunSceneController");
         RunSceneController controller = controllerObj.AddComponent<RunSceneController>();
+        controller.AudioManager = audioMgr;
         controller.StarterDeckCards = starterDeck;
         controller.RewardCardPool = rewardPool;
         controller.Act1Stages = stages;
@@ -509,8 +531,69 @@ public static class Act1RunSceneBuilder
         asset.UpgradedDescription = upDesc;
         asset.UpgradedEffects = upEffects;
 
+        // 500 Free Skill Icons 자동 매핑 (ID별 고유 아이콘 배정)
+        Sprite cardIcon = LoadCardIconForId(id);
+        if (cardIcon != null)
+        {
+            asset.Artwork = cardIcon;
+        }
+
         EditorUtility.SetDirty(asset);
         return asset;
+    }
+
+    private static Sprite LoadCardIconForId(string cardId)
+    {
+        int iconIndex = 1;
+        switch (cardId)
+        {
+            case "pulse_shot": iconIndex = 1; break;
+            case "firewall": iconIndex = 12; break;
+            case "system_breach": iconIndex = 23; break;
+            case "micro_shot": iconIndex = 34; break;
+            case "rapid_fire": iconIndex = 45; break;
+            case "data_scan": iconIndex = 56; break;
+            case "trojan_horse": iconIndex = 67; break;
+            case "emp_pulse": iconIndex = 78; break;
+            case "power_surge": iconIndex = 89; break;
+            case "repair_patch": iconIndex = 100; break;
+            case "railgun": iconIndex = 111; break;
+            case "overclock_core": iconIndex = 122; break;
+            case "heavy_barrier": iconIndex = 133; break;
+            case "network_spread": iconIndex = 144; break;
+            case "drone_deploy": iconIndex = 155; break;
+        }
+        return LoadSpriteSafe(SkillIconsDir + "skill_" + iconIndex.ToString("D3") + ".png");
+    }
+
+    private static Sprite LoadEnemyIconForId(string enemyId)
+    {
+        int iconIndex = 201;
+        switch (enemyId)
+        {
+            case "guard_drone": iconIndex = 201; break;
+            case "assault_bot": iconIndex = 215; break;
+            case "hack_turret": iconIndex = 230; break;
+            case "heavy_sentinel": iconIndex = 250; break;
+            case "core_aegis": iconIndex = 280; break;
+        }
+        return LoadSpriteSafe(SkillIconsDir + "skill_" + iconIndex.ToString("D3") + ".png");
+    }
+
+    private static Sprite LoadSpriteSafe(string assetPath)
+    {
+        Sprite sp = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+        if (sp != null) return sp;
+
+        // 텍스처 임포트 타입이 Sprite가 아니면 Sprite로 변환 시도
+        TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+        if (importer != null && importer.textureType != TextureImporterType.Sprite)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.SaveAndReimport();
+            sp = AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
+        }
+        return sp;
     }
 
     private static EnemyData CreateOrUpdateEnemy(string fileName, string id, string enemyName, EnemyTier tier, int maxHp, int credits, List<EnemyActionData> actions)
@@ -530,6 +613,12 @@ public static class Act1RunSceneBuilder
         asset.CreditReward = credits;
         asset.CyclePatternsSequentially = true;
         asset.Actions = actions;
+
+        Sprite enemyIcon = LoadEnemyIconForId(id);
+        if (enemyIcon != null)
+        {
+            asset.Artwork = enemyIcon;
+        }
 
         EditorUtility.SetDirty(asset);
         return asset;
@@ -604,14 +693,21 @@ public static class Act1RunSceneBuilder
         nameText.rectTransform.sizeDelta = new Vector2(130f, 40f);
         cardView.NameText = nameText;
 
-        TMP_Text typeText = CreateText("TypeText", bgRect, font, "공격", 16, TextAlignmentOptions.Center, new Color(0.65f, 0.78f, 0.90f, 1f));
-        typeText.rectTransform.anchoredPosition = new Vector2(0f, 52f);
-        typeText.rectTransform.sizeDelta = new Vector2(160f, 26f);
+        // 카드 아이콘 (500 Free Skill Icons 표시용)
+        RectTransform artRect = CreateAnchoredPanel("ArtworkImage", bgRect, new Vector2(0f, 18f), new Vector2(82f, 82f), Color.white);
+        Image artImg = artRect.GetComponent<Image>();
+        artImg.preserveAspect = true;
+        artImg.raycastTarget = false;
+        cardView.ArtworkImage = artImg;
+
+        TMP_Text typeText = CreateText("TypeText", bgRect, font, "공격", 15, TextAlignmentOptions.Center, new Color(0.65f, 0.78f, 0.90f, 1f));
+        typeText.rectTransform.anchoredPosition = new Vector2(0f, 66f);
+        typeText.rectTransform.sizeDelta = new Vector2(160f, 22f);
         cardView.TypeText = typeText;
 
-        TMP_Text descText = CreateText("DescriptionText", bgRect, font, "카드 설명", 18, TextAlignmentOptions.Center, new Color(0.92f, 0.95f, 1f, 1f));
-        descText.rectTransform.anchoredPosition = new Vector2(0f, -35f);
-        descText.rectTransform.sizeDelta = new Vector2(164f, 130f);
+        TMP_Text descText = CreateText("DescriptionText", bgRect, font, "카드 설명", 17, TextAlignmentOptions.Center, new Color(0.92f, 0.95f, 1f, 1f));
+        descText.rectTransform.anchoredPosition = new Vector2(0f, -72f);
+        descText.rectTransform.sizeDelta = new Vector2(166f, 88f);
         descText.textWrappingMode = TextWrappingModes.Normal;
         cardView.DescriptionText = descText;
 
@@ -666,6 +762,13 @@ public static class Act1RunSceneBuilder
     private static Button CreateButton(string name, RectTransform parent, TMP_FontAsset font, string label, Vector2 anchoredPos, Vector2 size, Color color)
     {
         RectTransform rect = CreateAnchoredPanel(name, parent, anchoredPos, size, color);
+        Image img = rect.GetComponent<Image>();
+        Sprite btnSprite = LoadSpriteSafe(FantasyUiDir + "button-1.png");
+        if (btnSprite != null && img != null)
+        {
+            img.sprite = btnSprite;
+            img.type = Image.Type.Sliced;
+        }
         Button btn = rect.gameObject.AddComponent<Button>();
         TMP_Text text = CreateText("Label", rect, font, label, 26, TextAlignmentOptions.Center, Color.white);
         StretchFull(text.rectTransform);
