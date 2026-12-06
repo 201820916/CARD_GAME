@@ -187,4 +187,44 @@ public class RunManagerTests
         run.Battle.EndPlayerTurn();
         Assert.AreEqual(RunState.RunDefeat, run.State);
     }
+
+    [Test]
+    public void Stage2Battle_OnRunStateChangedFiresAfterNewEnemiesAreSpawned()
+    {
+        CardData nuke = CreateCard("nuke", CardRarity.Starter, 1, 50);
+        CardData reward = CreateCard("reward", CardRarity.Normal, 1, 10);
+        EnemyData stage1Enemy = CreateEnemy("drone_1", 10, 5, 20);
+        EnemyData stage2EnemyA = CreateEnemy("bot_2a", 34, 9, 25);
+        EnemyData stage2EnemyB = CreateEnemy("turret_2b", 24, 8, 22);
+
+        List<RunStageData> stages = new List<RunStageData>
+        {
+            new RunStageData(1, "스테이지 1", RunNodeType.NormalBattle, new List<EnemyData> { stage1Enemy }, 10),
+            new RunStageData(2, "스테이지 2", RunNodeType.NormalBattle, new List<EnemyData> { stage2EnemyA, stage2EnemyB }, 15)
+        };
+
+        RunManager run = new RunManager(3, 5, new System.Random(1));
+        int observedAliveEnemiesOnStage2 = -1;
+        string observedFirstEnemyNameOnStage2 = null;
+
+        run.OnRunStateChanged += state =>
+        {
+            if (state == RunState.InBattle && run.CurrentStageIndex == 1)
+            {
+                observedAliveEnemiesOnStage2 = run.Battle.GetAliveEnemies().Count;
+                observedFirstEnemyNameOnStage2 = run.Battle.Enemies.Count > 0 ? run.Battle.Enemies[0].Name : null;
+            }
+        };
+
+        run.StartNewRun("Runner", 70, new List<CardData> { nuke }, new List<CardData> { reward }, stages, 40);
+
+        // 스테이지 1 클리어 후 보상 스킵 → 스테이지 2 진입
+        Assert.IsTrue(run.Battle.TryPlayCard(run.Deck.GetHand()[0], run.Battle.Enemies[0]));
+        Assert.AreEqual(RunState.BattleReward, run.State);
+        Assert.IsTrue(run.SkipReward());
+
+        // 스테이지 2 InBattle 이벤트 시점에 이미 새 적 2체가 살아있어야 함
+        Assert.AreEqual(2, observedAliveEnemiesOnStage2);
+        Assert.AreEqual("bot_2a", observedFirstEnemyNameOnStage2);
+    }
 }

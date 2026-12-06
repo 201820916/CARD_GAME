@@ -43,4 +43,4 @@ MonoBehaviour:
       Amount: 1
       RepeatCount: 1
       StatusType: 0
-      ApplyToSelf: 0
+      ApplyToSelf: 1

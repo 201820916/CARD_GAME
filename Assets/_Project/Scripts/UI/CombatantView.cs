@@ -157,7 +157,13 @@ public class CombatantView : MonoBehaviour, IPointerClickHandler
         }
         if (HpFillImage != null)
         {
-            HpFillImage.fillAmount = maxHp > 0 ? ((float)currentHp / maxHp) : 0f;
+            float ratio = maxHp > 0 ? Mathf.Clamp01((float)currentHp / maxHp) : 0f;
+            HpFillImage.fillAmount = ratio;
+            RectTransform fillRect = HpFillImage.rectTransform;
+            fillRect.anchorMin = new Vector2(0f, 0f);
+            fillRect.anchorMax = new Vector2(ratio, 1f);
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
         }
     }
 

@@ -240,8 +240,13 @@ public class RunManager
             case RunNodeType.NormalBattle:
             case RunNodeType.EliteBattle:
             case RunNodeType.BossBattle:
-                SetState(RunState.InBattle);
+                // Battle.StartBattle이 새 적과 덱을 먼저 구성한 뒤 UI에 InBattle 이벤트를 통지
+                State = RunState.InBattle;
                 Battle.StartBattle(Player, Deck, stage.Enemies);
+                if (State == RunState.InBattle && OnRunStateChanged != null)
+                {
+                    OnRunStateChanged.Invoke(State);
+                }
                 break;
 
             case RunNodeType.Rest:

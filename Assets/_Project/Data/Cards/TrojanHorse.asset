@@ -27,7 +27,12 @@ MonoBehaviour:
     RepeatCount: 1
     StatusType: 3
     ApplyToSelf: 0
-  HasUpgradeOverride: 0
+  HasUpgradeOverride: 1
   UpgradedCost: 1
-  UpgradedDescription: 
-  UpgradedEffects: []
+  UpgradedDescription: "\uB300\uC0C1\uC5D0\uAC8C \uBC14\uC774\uB7EC\uC2A4 6 \uBD80\uC5EC"
+  UpgradedEffects:
+  - EffectType: 4
+    Amount: 6
+    RepeatCount: 1
+    StatusType: 3
+    ApplyToSelf: 0
