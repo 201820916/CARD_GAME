@@ -15,7 +15,7 @@ MonoBehaviour:
   EnemyId: hack_turret
   EnemyName: "\uD574\uD0B9 \uD130\uB81B"
   Tier: 0
-  Artwork: {fileID: 0}
+  Artwork: {fileID: 21300000, guid: 99d42591f717a4046871bf94360362ad, type: 3}
   MaxHp: 24
   CreditReward: 22
   CyclePatternsSequentially: 1

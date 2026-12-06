@@ -14,7 +14,6 @@
 - `Assets/_Project/Scripts/UI/` — 전투·런 UI·연출·사운드·모바일 최적화 계층(`ProjectCard.UI.asmdef`: `BattleUiFormatter`, `BattleTargetSelector`, `BattleJuiceHelper`, `FloatingTextView`, `BattleAudioManager`, `SafeAreaFitter`, `CardView`, `HandView`, `CombatantView`, `BattleSceneController`, `RunSceneController`)
 - `Assets/_Project/Scripts/Editor/` — 에디터 자동화 툴(`ProjectCard.Editor.asmdef`: `BattleTestSceneBuilder`, `Act1RunSceneBuilder`)
 - `Assets/_Project/Tests/EditMode/` — 핵심 전투·덱·상태이상·런·연출·저장 EditMode 단위 테스트 (`ProjectCard.Tests.EditMode`)
-- `Assets/500FreeSkillIcons/`, `Assets/kudriavtseva003/GUI Fantasy Kit/`, `Assets/Free UI Click Sound Effects Pack/` — 유니티 에셋 스토어 무료 리소스 3종
 - `.agents/` — 하네스 자동화 설정 (`hooks.json`, 가드레일/빌드 검증 스크립트)
 - `Assets/Scenes/` — 씬 파일 (`SampleScene.unity`)
 - `Assets/Plugins/Demigiant/DOTween/` — 서드파티 연출 플러그인 (수정 금지)

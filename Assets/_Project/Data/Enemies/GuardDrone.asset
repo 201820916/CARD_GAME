@@ -15,7 +15,7 @@ MonoBehaviour:
   EnemyId: guard_drone
   EnemyName: "\uACBD\uBE44 \uB4DC\uB860"
   Tier: 0
-  Artwork: {fileID: 0}
+  Artwork: {fileID: 21300000, guid: 00039df8aadd46543af1d9c47816e167, type: 3}
   MaxHp: 26
   CreditReward: 20
   CyclePatternsSequentially: 1

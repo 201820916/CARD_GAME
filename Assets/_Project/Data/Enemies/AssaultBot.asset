@@ -15,7 +15,7 @@ MonoBehaviour:
   EnemyId: assault_bot
   EnemyName: "\uAC15\uC2B5 \uBD07"
   Tier: 0
-  Artwork: {fileID: 0}
+  Artwork: {fileID: 21300000, guid: 0efc9d6830933b74c8d6a1d34a5cb7f1, type: 3}
   MaxHp: 34
   CreditReward: 25
   CyclePatternsSequentially: 1

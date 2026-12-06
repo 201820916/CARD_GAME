@@ -17,7 +17,7 @@ MonoBehaviour:
   CardType: 1
   TargetType: 2
   Rarity: 0
-  Artwork: {fileID: 0}
+  Artwork: {fileID: 21300000, guid: b72d7e78b2d53094da1cce58ce76de41, type: 3}
   Cost: 1
   IsExhaust: 0
   Description: "\uC2E4\uB4DC 5 \uD68D\uB4DD"

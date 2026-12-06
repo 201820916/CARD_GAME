@@ -15,7 +15,7 @@ MonoBehaviour:
   EnemyId: heavy_sentinel
   EnemyName: "\uC911\uC7A5\uAC11 \uC13C\uD2F0\uB12C"
   Tier: 1
-  Artwork: {fileID: 0}
+  Artwork: {fileID: 21300000, guid: a72af1b70d8630f4c97bb3a3d40d8beb, type: 3}
   MaxHp: 65
   CreditReward: 55
   CyclePatternsSequentially: 1
