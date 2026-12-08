@@ -24,6 +24,7 @@ public class TacticalUnit
     public int AttackRange;
 
     public Vector2Int Position;
+    public Vector2Int TurnStartPosition;
     public bool HasMovedThisTurn;
     public bool HasActedThisTurn;
 
@@ -61,6 +62,7 @@ public class TacticalUnit
         AttackRange = Mathf.Max(1, data.AttackRange);
 
         Position = startPos;
+        TurnStartPosition = startPos;
         HasMovedThisTurn = false;
         HasActedThisTurn = false;
 
@@ -73,9 +75,10 @@ public class TacticalUnit
         return CurrentHp <= 0;
     }
 
-    // 내 턴이 시작될 때 이동/행동 플래그 초기화
+    // 내 턴이 시작될 때 시작 좌표 및 이동/행동 플래그 초기화
     public void BeginTurn()
     {
+        TurnStartPosition = Position;
         HasMovedThisTurn = false;
         HasActedThisTurn = false;
         NotifyStatsChanged();

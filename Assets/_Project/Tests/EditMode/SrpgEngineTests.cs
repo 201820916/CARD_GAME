@@ -176,4 +176,38 @@ public class SrpgEngineTests
         Assert.AreEqual(29, ally.CurrentHp);
         Assert.AreEqual(SrpgBattleState.WaitingForAllyInput, battle.State);
     }
+
+    [Test]
+    public void UndoMove_RestoresPositionBeforeAction_AndBlocksAfterAttack()
+    {
+        UnitData allyData = CreateUnitData("ally", "스트라이커", TeamSide.Ally, 40, 12, 2, 15, 2, 1);
+        UnitData enemyData = CreateUnitData("enemy", "드론", TeamSide.Enemy, 30, 8, 1, 5, 2, 1);
+
+        TacticalUnit ally = new TacticalUnit(allyData, new Vector2Int(0, 0), 0);
+        TacticalUnit enemy = new TacticalUnit(enemyData, new Vector2Int(2, 0), 1);
+
+        SrpgGridMap map = new SrpgGridMap(5, 5);
+        TacticalBattleManager battle = new TacticalBattleManager();
+        battle.StartBattle(map, new List<TacticalUnit> { ally, enemy });
+
+        // 이동 전에는 취소 불가
+        Assert.IsFalse(battle.CanUndoMove());
+
+        // (0,0) -> (0,1) 이동 후 취소 가능
+        Assert.IsTrue(battle.TryMoveActiveUnit(new Vector2Int(0, 1)));
+        Assert.AreEqual(new Vector2Int(0, 1), ally.Position);
+        Assert.IsTrue(battle.CanUndoMove());
+
+        // 이동 취소 → 원래 (0,0) 복귀 & 다시 이동 가능
+        Assert.IsTrue(battle.TryUndoMoveActiveUnit());
+        Assert.AreEqual(new Vector2Int(0, 0), ally.Position);
+        Assert.IsFalse(ally.HasMovedThisTurn);
+        Assert.IsFalse(battle.CanUndoMove());
+
+        // (0,0) -> (1,0) 재이동 후 적 (2,0) 공격 → 행동 완료 후에는 이동 취소 불가!
+        Assert.IsTrue(battle.TryMoveActiveUnit(new Vector2Int(1, 0)));
+        Assert.IsTrue(battle.TryBasicAttack(new Vector2Int(2, 0)));
+        Assert.IsFalse(battle.CanUndoMove());
+        Assert.IsFalse(battle.TryUndoMoveActiveUnit());
+    }
 }

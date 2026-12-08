@@ -122,6 +122,33 @@ public class TacticalBattleManager
         return true;
     }
 
+    // 이동 액션만 완료하고 아직 공격/스킬을 쓰지 않은 상태인지 판정 (이동 되돌리기 가능 여부)
+    public bool CanUndoMove()
+    {
+        if (State != SrpgBattleState.WaitingForAllyInput) return false;
+        TacticalUnit active = GetActiveUnit();
+        if (active == null || active.IsDead()) return false;
+        if (!active.HasMovedThisTurn || active.HasActedThisTurn) return false;
+        return active.Position != active.TurnStartPosition;
+    }
+
+    // 현재 턴 유닛의 이동을 턴 시작 위치로 되돌림 (공격·스킬 실행 후에는 불가)
+    public bool TryUndoMoveActiveUnit()
+    {
+        if (!CanUndoMove()) return false;
+
+        TacticalUnit active = GetActiveUnit();
+        Vector2Int from = active.Position;
+        Vector2Int origin = active.TurnStartPosition;
+
+        if (!Map.MoveUnit(active, origin)) return false;
+
+        active.HasMovedThisTurn = false;
+        if (OnUnitMoved != null) OnUnitMoved.Invoke(active, from, origin);
+        Log(active.UnitName + " 이동 취소 (" + origin.x + ", " + origin.y + ")");
+        return true;
+    }
+
     // 현재 턴 유닛 기본 공격 실행
     public bool TryBasicAttack(Vector2Int targetTile)
     {

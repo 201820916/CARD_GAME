@@ -39,6 +39,7 @@ public class SrpgBattleSceneController : MonoBehaviour
 
     [Header("하단 커맨드 버튼")]
     public Button MoveButton;
+    public Button UndoMoveButton;
     public Button AttackButton;
     public Button Skill1Button;
     public TMP_Text Skill1ButtonText;
@@ -166,7 +167,8 @@ public class SrpgBattleSceneController : MonoBehaviour
 
     private void BindButtons()
     {
-        if (MoveButton != null) MoveButton.onClick.AddListener(SelectMoveMode);
+        if (MoveButton != null) MoveButton.onClick.AddListener(HandleMoveOrUndoClicked);
+        if (UndoMoveButton != null) UndoMoveButton.onClick.AddListener(HandleUndoMoveClicked);
         if (AttackButton != null) AttackButton.onClick.AddListener(SelectAttackMode);
         if (Skill1Button != null) Skill1Button.onClick.AddListener(() => SelectSkillMode(0));
         if (Skill2Button != null) Skill2Button.onClick.AddListener(() => SelectSkillMode(1));
@@ -190,6 +192,7 @@ public class SrpgBattleSceneController : MonoBehaviour
     private void UnbindButtons()
     {
         if (MoveButton != null) MoveButton.onClick.RemoveAllListeners();
+        if (UndoMoveButton != null) UndoMoveButton.onClick.RemoveAllListeners();
         if (AttackButton != null) AttackButton.onClick.RemoveAllListeners();
         if (Skill1Button != null) Skill1Button.onClick.RemoveAllListeners();
         if (Skill2Button != null) Skill2Button.onClick.RemoveAllListeners();
@@ -222,6 +225,25 @@ public class SrpgBattleSceneController : MonoBehaviour
                 }
             }
         }
+    }
+
+    private void HandleMoveOrUndoClicked()
+    {
+        if (battleManager != null && UndoMoveButton == null && battleManager.CanUndoMove())
+        {
+            HandleUndoMoveClicked();
+            return;
+        }
+        SelectMoveMode();
+    }
+
+    private void HandleUndoMoveClicked()
+    {
+        if (battleManager == null || !battleManager.TryUndoMoveActiveUnit()) return;
+        if (AudioManager != null) AudioManager.PlayClick();
+        currentMode = CommandMode.Move;
+        selectedSkill = null;
+        RefreshAllUi();
     }
 
     private void SelectMoveMode()
@@ -548,7 +570,19 @@ public class SrpgBattleSceneController : MonoBehaviour
         }
 
         // 4) 하단 커맨드 버튼 상태
-        if (MoveButton != null) MoveButton.interactable = isAllyTurn && !active.HasMovedThisTurn;
+        bool canUndo = battleManager.CanUndoMove();
+        if (UndoMoveButton != null)
+        {
+            UndoMoveButton.interactable = canUndo;
+            if (MoveButton != null) MoveButton.interactable = isAllyTurn && !active.HasMovedThisTurn;
+        }
+        else if (MoveButton != null)
+        {
+            // 별도 이동 취소 버튼이 연결되지 않은 씬에서도 이동 버튼이 '이동 취소'로 동작
+            MoveButton.interactable = (isAllyTurn && !active.HasMovedThisTurn) || canUndo;
+            TMP_Text moveLbl = MoveButton.GetComponentInChildren<TMP_Text>();
+            if (moveLbl != null) moveLbl.text = canUndo ? "이동 취소" : "이동";
+        }
         if (AttackButton != null) AttackButton.interactable = isAllyTurn && !active.HasActedThisTurn;
         if (WaitButton != null) WaitButton.interactable = isAllyTurn;
 

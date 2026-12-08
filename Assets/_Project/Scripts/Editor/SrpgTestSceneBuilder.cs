@@ -145,11 +145,12 @@ public static class SrpgTestSceneBuilder
 
         // --- 하단 커맨드 바 ---
         RectTransform bottomBar = CreatePanel("BottomCommandBar", battleRoot, new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 115f), new Color(0.06f, 0.09f, 0.15f, 0.96f));
-        Button moveBtn = CreateButton("MoveButton", bottomBar, font, "이동", new Vector2(-460f, 0f), new Vector2(200f, 72f), new Color(0.05f, 0.52f, 0.78f, 1f));
-        Button attackBtn = CreateButton("AttackButton", bottomBar, font, "기본 공격", new Vector2(-230f, 0f), new Vector2(200f, 72f), new Color(0.84f, 0.22f, 0.34f, 1f));
-        Button skill1Btn = CreateButton("Skill1Button", bottomBar, font, "스킬 1", new Vector2(0f, 0f), new Vector2(210f, 72f), new Color(0.42f, 0.24f, 0.72f, 1f));
-        Button skill2Btn = CreateButton("Skill2Button", bottomBar, font, "스킬 2", new Vector2(230f, 0f), new Vector2(210f, 72f), new Color(0.42f, 0.24f, 0.72f, 1f));
-        Button waitBtn = CreateButton("WaitButton", bottomBar, font, "대기 (턴 종료)", new Vector2(480f, 0f), new Vector2(240f, 72f), new Color(0.28f, 0.32f, 0.40f, 1f));
+        Button moveBtn = CreateButton("MoveButton", bottomBar, font, "이동", new Vector2(-570f, 0f), new Vector2(180f, 72f), new Color(0.05f, 0.52f, 0.78f, 1f));
+        Button undoMoveBtn = CreateButton("UndoMoveButton", bottomBar, font, "이동 취소", new Vector2(-370f, 0f), new Vector2(180f, 72f), new Color(0.76f, 0.50f, 0.12f, 1f));
+        Button attackBtn = CreateButton("AttackButton", bottomBar, font, "기본 공격", new Vector2(-165f, 0f), new Vector2(190f, 72f), new Color(0.84f, 0.22f, 0.34f, 1f));
+        Button skill1Btn = CreateButton("Skill1Button", bottomBar, font, "스킬 1", new Vector2(50f, 0f), new Vector2(195f, 72f), new Color(0.42f, 0.24f, 0.72f, 1f));
+        Button skill2Btn = CreateButton("Skill2Button", bottomBar, font, "스킬 2", new Vector2(265f, 0f), new Vector2(195f, 72f), new Color(0.42f, 0.24f, 0.72f, 1f));
+        Button waitBtn = CreateButton("WaitButton", bottomBar, font, "대기 (턴 종료)", new Vector2(505f, 0f), new Vector2(235f, 72f), new Color(0.28f, 0.32f, 0.40f, 1f));
 
         // --- 결과 팝업 ---
         RectTransform resultPanel = CreatePanel("ResultPanel", battleRoot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.82f));
@@ -209,6 +210,7 @@ public static class SrpgTestSceneBuilder
         ctrl.PartyStatusText = partyStatus;
         ctrl.BattleLogText = battleLog;
         ctrl.MoveButton = moveBtn;
+        ctrl.UndoMoveButton = undoMoveBtn;
         ctrl.AttackButton = attackBtn;
         ctrl.Skill1Button = skill1Btn;
         ctrl.Skill1ButtonText = skill1Btn.GetComponentInChildren<TMP_Text>();
