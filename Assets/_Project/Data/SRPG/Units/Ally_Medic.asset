@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c994f7bdfbaf1a841ae238ca97f09015, type: 3}
+  m_Name: Ally_Medic
+  m_EditorClassIdentifier: ProjectCard.Runtime::UnitData
+  UnitId: ally_medic
+  UnitName: "\uBA54\uB515"
+  ClassName: "\uD790\uB7EC"
+  Team: 0
+  Artwork: {fileID: 0}
+  MaxHp: 36
+  Attack: 8
+  Defense: 2
+  Speed: 11
+  MoveRange: 2
+  AttackRange: 2
+  Skills:
+  - {fileID: 11400000, guid: d6da8cccb9ed6554ba40d6ad3e5e19aa, type: 2}

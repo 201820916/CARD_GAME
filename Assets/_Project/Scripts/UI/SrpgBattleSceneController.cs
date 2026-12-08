@@ -20,6 +20,7 @@ public class SrpgBattleSceneController : MonoBehaviour
     public List<UnitData> AllyPartyData = new List<UnitData>();
     public List<UnitData> EnemyEncounterData = new List<UnitData>();
     public float EnemyTurnDelay = 0.45f;
+    public bool StartBattleAutomatically = true;
 
     [Header("상단 HUD")]
     public TMP_Text RoundText;
@@ -57,13 +58,23 @@ public class SrpgBattleSceneController : MonoBehaviour
     private SkillData selectedSkill = null;
     private List<string> recentLogs = new List<string>();
     private Coroutine enemyTurnCoroutine;
+    private System.Action<bool> onBattleFinishedCallback;
+    private bool lastBattleVictory = false;
+
+    public void SetBattleFinishedCallback(System.Action<bool> callback)
+    {
+        onBattleFinishedCallback = callback;
+    }
 
     private void Start()
     {
         BuildTileLookup();
         BindButtons();
         RefreshMuteLabel();
-        StartNewBattle();
+        if (StartBattleAutomatically)
+        {
+            StartNewBattle();
+        }
     }
 
     private void OnDestroy()
@@ -160,8 +171,20 @@ public class SrpgBattleSceneController : MonoBehaviour
         if (Skill1Button != null) Skill1Button.onClick.AddListener(() => SelectSkillMode(0));
         if (Skill2Button != null) Skill2Button.onClick.AddListener(() => SelectSkillMode(1));
         if (WaitButton != null) WaitButton.onClick.AddListener(HandleWaitClicked);
-        if (RestartButton != null) RestartButton.onClick.AddListener(StartNewBattle);
+        if (RestartButton != null) RestartButton.onClick.AddListener(HandleResultActionClicked);
         if (MuteButton != null) MuteButton.onClick.AddListener(HandleMuteClicked);
+    }
+
+    private void HandleResultActionClicked()
+    {
+        if (onBattleFinishedCallback != null)
+        {
+            onBattleFinishedCallback.Invoke(lastBattleVictory);
+        }
+        else
+        {
+            StartNewBattle();
+        }
     }
 
     private void UnbindButtons()
@@ -324,14 +347,23 @@ public class SrpgBattleSceneController : MonoBehaviour
         }
         else if (state == SrpgBattleState.Victory || state == SrpgBattleState.Defeat)
         {
+            lastBattleVictory = (state == SrpgBattleState.Victory);
             if (ResultPanel != null) ResultPanel.SetActive(true);
             if (ResultTitleText != null)
             {
-                ResultTitleText.text = state == SrpgBattleState.Victory ? "전투 승리!" : "전투 패배...";
+                ResultTitleText.text = lastBattleVictory ? "전투 승리!" : "전투 패배...";
+            }
+            if (RestartButton != null)
+            {
+                TMP_Text btnLabel = RestartButton.GetComponentInChildren<TMP_Text>();
+                if (btnLabel != null)
+                {
+                    btnLabel.text = onBattleFinishedCallback != null ? "필드로 복귀" : "다시 도전";
+                }
             }
             if (AudioManager != null)
             {
-                if (state == SrpgBattleState.Victory) AudioManager.PlayVictory();
+                if (lastBattleVictory) AudioManager.PlayVictory();
                 else AudioManager.PlayDefeat();
             }
         }

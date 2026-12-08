@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c994f7bdfbaf1a841ae238ca97f09015, type: 3}
+  m_Name: Ally_Sniper
+  m_EditorClassIdentifier: ProjectCard.Runtime::UnitData
+  UnitId: ally_sniper
+  UnitName: "\uC2A4\uB098\uC774\uD37C"
+  ClassName: "\uC6D0\uB51C"
+  Team: 0
+  Artwork: {fileID: 0}
+  MaxHp: 34
+  Attack: 13
+  Defense: 1
+  Speed: 14
+  MoveRange: 2
+  AttackRange: 3
+  Skills:
+  - {fileID: 11400000, guid: 897fd5c6c67d56446990d40b786bd39c, type: 2}
+  - {fileID: 11400000, guid: a3b5cb8ba324f4b40a588f42cb765341, type: 2}

@@ -97,8 +97,11 @@ public static class SrpgTestSceneBuilder
         RectTransform safeRoot = CreatePanel("SafeAreaRoot", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0f));
         safeRoot.gameObject.AddComponent<SafeAreaFitter>();
 
+        // --- 전투 화면 전체 컨테이너 (BattleRoot) ---
+        RectTransform battleRoot = CreatePanel("BattleRoot", safeRoot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0f));
+
         // --- 상단 SPD 턴 순서 바 ---
-        RectTransform topBar = CreatePanel("TopTurnBar", safeRoot, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -84f), Vector2.zero, new Color(0.07f, 0.10f, 0.17f, 0.96f));
+        RectTransform topBar = CreatePanel("TopTurnBar", battleRoot, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -84f), Vector2.zero, new Color(0.07f, 0.10f, 0.17f, 0.96f));
         TMP_Text roundText = CreateText("RoundText", topBar, font, "ROUND 1", 24, TextAlignmentOptions.Left, new Color(1f, 0.82f, 0.2f, 1f));
         roundText.rectTransform.anchoredPosition = new Vector2(-810f, 0f);
         roundText.rectTransform.sizeDelta = new Vector2(220f, 50f);
@@ -112,7 +115,7 @@ public static class SrpgTestSceneBuilder
         muteText.fontSize = 18;
 
         // --- 좌측 정보 패널 ---
-        RectTransform leftPanel = CreateAnchoredPanel("LeftInfoPanel", safeRoot, new Vector2(-660f, 20f), new Vector2(520f, 760f), new Color(0.06f, 0.09f, 0.15f, 0.95f));
+        RectTransform leftPanel = CreateAnchoredPanel("LeftInfoPanel", battleRoot, new Vector2(-660f, 20f), new Vector2(520f, 760f), new Color(0.06f, 0.09f, 0.15f, 0.95f));
         TMP_Text activeUnitInfo = CreateText("ActiveUnitInfoText", leftPanel, font, "유닛 정보", 22, TextAlignmentOptions.TopLeft, Color.white);
         activeUnitInfo.rectTransform.anchoredPosition = new Vector2(0f, 240f);
         activeUnitInfo.rectTransform.sizeDelta = new Vector2(460f, 220f);
@@ -126,7 +129,7 @@ public static class SrpgTestSceneBuilder
         battleLog.rectTransform.sizeDelta = new Vector2(460f, 180f);
 
         // --- 중앙/우측 5x5 전술 타일 보드 ---
-        RectTransform boardPanel = CreateAnchoredPanel("GridBoard5x5", safeRoot, new Vector2(260f, 35f), new Vector2(740f, 740f), new Color(0.05f, 0.07f, 0.12f, 1f));
+        RectTransform boardPanel = CreateAnchoredPanel("GridBoard5x5", battleRoot, new Vector2(260f, 35f), new Vector2(740f, 740f), new Color(0.05f, 0.07f, 0.12f, 1f));
         GridLayoutGroup grid = boardPanel.gameObject.AddComponent<GridLayoutGroup>();
         grid.cellSize = new Vector2(136f, 136f);
         grid.spacing = new Vector2(10f, 10f);
@@ -141,7 +144,7 @@ public static class SrpgTestSceneBuilder
         }
 
         // --- 하단 커맨드 바 ---
-        RectTransform bottomBar = CreatePanel("BottomCommandBar", safeRoot, new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 115f), new Color(0.06f, 0.09f, 0.15f, 0.96f));
+        RectTransform bottomBar = CreatePanel("BottomCommandBar", battleRoot, new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 115f), new Color(0.06f, 0.09f, 0.15f, 0.96f));
         Button moveBtn = CreateButton("MoveButton", bottomBar, font, "이동", new Vector2(-460f, 0f), new Vector2(200f, 72f), new Color(0.05f, 0.52f, 0.78f, 1f));
         Button attackBtn = CreateButton("AttackButton", bottomBar, font, "기본 공격", new Vector2(-230f, 0f), new Vector2(200f, 72f), new Color(0.84f, 0.22f, 0.34f, 1f));
         Button skill1Btn = CreateButton("Skill1Button", bottomBar, font, "스킬 1", new Vector2(0f, 0f), new Vector2(210f, 72f), new Color(0.42f, 0.24f, 0.72f, 1f));
@@ -149,13 +152,43 @@ public static class SrpgTestSceneBuilder
         Button waitBtn = CreateButton("WaitButton", bottomBar, font, "대기 (턴 종료)", new Vector2(480f, 0f), new Vector2(240f, 72f), new Color(0.28f, 0.32f, 0.40f, 1f));
 
         // --- 결과 팝업 ---
-        RectTransform resultPanel = CreatePanel("ResultPanel", safeRoot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.82f));
+        RectTransform resultPanel = CreatePanel("ResultPanel", battleRoot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.82f));
         RectTransform resultBox = CreateAnchoredPanel("ResultBox", resultPanel, Vector2.zero, new Vector2(560f, 320f), new Color(0.08f, 0.12f, 0.20f, 1f));
         TMP_Text resultTitle = CreateText("ResultTitleText", resultBox, font, "전투 승리!", 46, TextAlignmentOptions.Center, new Color(0f, 0.95f, 1f, 1f));
         resultTitle.rectTransform.anchoredPosition = new Vector2(0f, 60f);
         resultTitle.rectTransform.sizeDelta = new Vector2(500f, 80f);
-        Button restartBtn = CreateButton("RestartButton", resultBox, font, "다시 도전", new Vector2(0f, -65f), new Vector2(240f, 74f), new Color(0f, 0.68f, 0.86f, 1f));
+        Button restartBtn = CreateButton("RestartButton", resultBox, font, "필드로 복귀", new Vector2(0f, -65f), new Vector2(240f, 74f), new Color(0f, 0.68f, 0.86f, 1f));
         resultPanel.gameObject.SetActive(false);
+
+        // --- 필드 탐색 화면 (FieldRoot: 이동 → 접촉/발각 시 5x5 전투 진입) ---
+        RectTransform fieldRoot = CreatePanel("FieldRoot", safeRoot, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.03f, 0.05f, 0.09f, 1f));
+
+        RectTransform fieldTop = CreatePanel("FieldTopHint", fieldRoot, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -74f), Vector2.zero, new Color(0.07f, 0.10f, 0.17f, 0.96f));
+        TMP_Text fieldHint = CreateText("FieldHintText", fieldTop, font, "WASD / 화살표 / 화면 클릭으로 이동", 22, TextAlignmentOptions.Center, new Color(0f, 0.92f, 1f, 1f));
+        StretchFull(fieldHint.rectTransform);
+
+        RectTransform fieldArea = CreateAnchoredPanel("FieldArea", fieldRoot, new Vector2(0f, -35f), new Vector2(1680f, 820f), new Color(0.05f, 0.08f, 0.14f, 1f));
+
+        // 플레이어 캐릭터 마커
+        RectTransform playerMarker = CreateAnchoredPanel("PlayerFieldUnit", fieldArea, new Vector2(-620f, 0f), new Vector2(72f, 72f), new Color(0f, 0.82f, 1f, 1f));
+        TMP_Text playerLbl = CreateText("Label", playerMarker, font, "아군", 18, TextAlignmentOptions.Center, Color.white);
+        StretchFull(playerLbl.rectTransform);
+
+        // 순찰 적 분대 1 (경비 드론 + 강습 봇)
+        RectTransform patrol1Rect;
+        RectTransform patrol1Cone;
+        CreateFieldPatrolVisual("FieldPatrol_1", fieldArea, font, "정찰 분대 A", new Vector2(-80f, 180f), out patrol1Rect, out patrol1Cone);
+
+        // 순찰 적 분대 2 (해킹 터렛 + 센티넬 + 드론 + 봇)
+        RectTransform patrol2Rect;
+        RectTransform patrol2Cone;
+        CreateFieldPatrolVisual("FieldPatrol_2", fieldArea, font, "정예 분대 B", new Vector2(460f, -160f), out patrol2Rect, out patrol2Cone);
+
+        // 발각 경고 배너
+        RectTransform alertBanner = CreateAnchoredPanel("AlertBanner", fieldRoot, Vector2.zero, new Vector2(680f, 180f), new Color(0.75f, 0.12f, 0.22f, 0.96f));
+        TMP_Text alertText = CreateText("AlertBannerText", alertBanner, font, "적에게 발각됨!", 34, TextAlignmentOptions.Center, Color.white);
+        StretchFull(alertText.rectTransform);
+        alertBanner.gameObject.SetActive(false);
 
         // --- 오디오 & 컨트롤러 연결 ---
         GameObject audioObj = new GameObject("BattleAudioManager");
@@ -165,6 +198,7 @@ public static class SrpgTestSceneBuilder
         SrpgBattleSceneController ctrl = ctrlObj.AddComponent<SrpgBattleSceneController>();
         ctrl.AllyPartyData = allies;
         ctrl.EnemyEncounterData = enemies;
+        ctrl.StartBattleAutomatically = false;
         ctrl.RoundText = roundText;
         ctrl.TurnOrderText = turnOrderText;
         ctrl.MuteButton = muteBtn;
@@ -185,6 +219,67 @@ public static class SrpgTestSceneBuilder
         ctrl.ResultTitleText = resultTitle;
         ctrl.RestartButton = restartBtn;
         ctrl.AudioManager = audioMgr;
+
+        // 필드 탐색 컨트롤러 연결
+        GameObject fieldCtrlObj = new GameObject("FieldExplorationController");
+        FieldExplorationController fieldCtrl = fieldCtrlObj.AddComponent<FieldExplorationController>();
+        fieldCtrl.FieldRoot = fieldRoot.gameObject;
+        fieldCtrl.BattleRoot = battleRoot.gameObject;
+        fieldCtrl.BattleController = ctrl;
+        fieldCtrl.AudioManager = audioMgr;
+        fieldCtrl.FieldAreaRect = fieldArea;
+        fieldCtrl.PlayerRect = playerMarker;
+        fieldCtrl.FieldHintText = fieldHint;
+        fieldCtrl.AlertBanner = alertBanner.gameObject;
+        fieldCtrl.AlertBannerText = alertText;
+        fieldCtrl.Patrols = new List<FieldEnemyPatrol>
+        {
+            new FieldEnemyPatrol
+            {
+                PatrolName = "정찰 분대 A",
+                EnemyRect = patrol1Rect,
+                VisionConeRect = patrol1Cone,
+                PointA = new Vector2(-80f, 220f),
+                PointB = new Vector2(-80f, -220f),
+                PatrolSpeed = 120f,
+                EncounterEnemies = new List<UnitData> { enemies[0], enemies[1] }
+            },
+            new FieldEnemyPatrol
+            {
+                PatrolName = "정예 분대 B",
+                EnemyRect = patrol2Rect,
+                VisionConeRect = patrol2Cone,
+                PointA = new Vector2(460f, -200f),
+                PointB = new Vector2(200f, 180f),
+                PatrolSpeed = 140f,
+                EncounterEnemies = new List<UnitData>(enemies)
+            }
+        };
+
+        battleRoot.gameObject.SetActive(false);
+    }
+
+    private static void CreateFieldPatrolVisual(string name, RectTransform parent, TMP_FontAsset font, string label, Vector2 startPos, out RectTransform enemyRect, out RectTransform coneRect)
+    {
+        enemyRect = CreateAnchoredPanel(name, parent, startPos, new Vector2(76f, 76f), new Color(0.90f, 0.22f, 0.34f, 1f));
+
+        // 전방 시야 표시 바 (이동 방향으로 회전)
+        GameObject coneObj = new GameObject("VisionCone");
+        coneObj.transform.SetParent(enemyRect, false);
+        coneRect = coneObj.AddComponent<RectTransform>();
+        coneRect.anchorMin = new Vector2(0.5f, 0.5f);
+        coneRect.anchorMax = new Vector2(0.5f, 0.5f);
+        coneRect.pivot = new Vector2(0f, 0.5f);
+        coneRect.anchoredPosition = Vector2.zero;
+        coneRect.sizeDelta = new Vector2(220f, 110f);
+        coneRect.SetAsFirstSibling();
+        Image coneImg = coneObj.AddComponent<Image>();
+        coneImg.color = new Color(1f, 0.35f, 0.25f, 0.24f);
+        coneImg.raycastTarget = false;
+
+        TMP_Text txt = CreateText("Label", enemyRect, font, label, 15, TextAlignmentOptions.Center, Color.white);
+        txt.rectTransform.anchoredPosition = new Vector2(0f, 52f);
+        txt.rectTransform.sizeDelta = new Vector2(180f, 30f);
     }
 
     private static GridTileView CreateGridTile(string name, RectTransform parent, TMP_FontAsset font)

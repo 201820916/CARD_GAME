@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c994f7bdfbaf1a841ae238ca97f09015, type: 3}
+  m_Name: Ally_Vanguard
+  m_EditorClassIdentifier: ProjectCard.Runtime::UnitData
+  UnitId: ally_vanguard
+  UnitName: "\uBC45\uAC00\uB4DC"
+  ClassName: "\uD0F1\uCEE4"
+  Team: 0
+  Artwork: {fileID: 0}
+  MaxHp: 55
+  Attack: 10
+  Defense: 4
+  Speed: 9
+  MoveRange: 2
+  AttackRange: 1
+  Skills:
+  - {fileID: 11400000, guid: 68488dd050a1c3747b2ced72ed47b215, type: 2}
